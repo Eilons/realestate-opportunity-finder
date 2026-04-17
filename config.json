@@ -1,0 +1,70 @@
+{
+  "search": {
+    "rooms_min": 2.5,
+    "rooms_max": 4,
+    "price_min": 1800000,
+    "price_max": 10000000,
+    "exclude_ground_floor": false,
+    "min_sqm": 55,
+    "max_listing_age_days": 30
+  },
+  "cities": [
+    {
+      "name": "Tel Aviv",
+      "city_code": "5000",
+      "slug": "tel-aviv-area",
+      "filter_areas": true,
+      "area_keywords": [
+        "צפון הישן", "הצפון הישן",
+        "הצפון הישן - צפון", "הצפון הישן - דרום",
+        "הצפון החדש", "כיכר המדינה", "הצפון החדש - כיכר המדינה",
+        "לב העיר", "לב תל אביב", "לב העיר צפון",
+        "רידינג", "נמל תל אביב", "הבימה",
+        "רוטשילד", "שדרות רוטשילד",
+        "דיזנגוף", "בן יהודה", "ארלוזורוב",
+        "פינסקר", "גורדון", "נורדאו",
+        "בוגרשוב", "פרישמן", "ירמיהו",
+        "המלך ג'ורג'", "שינקין", "ביאליק",
+        "בני דן", "אוסישקין", "בזל",
+        "בר כוכבא", "טשרניכובסקי", "בלפור"
+      ]
+    },
+    {
+      "name": "Haifa",
+      "city_code": "4000",
+      "slug": "coastal-north",
+      "filter_areas": true,
+      "area_keywords": [
+        "מרכז הכרמל", "כרמל מרכזי", "כרמל"
+      ]
+    },
+    {
+      "name": "Ramat Gan",
+      "city_code": "8600",
+      "slug": "tel-aviv-area",
+      "filter_areas": false,
+      "area_keywords": []
+    }
+  ],
+  "ai": {
+    "enabled": true,
+    "anthropic_api_key": "",
+    "model": "claude-haiku-4-5-20251001",
+    "score_threshold": 6
+  },
+  "tavily": {
+    "enabled": true,
+    "api_key": ""
+  },
+  "schedule": {
+    "interval_hours": 6,
+    "delay_between_requests_sec": 3,
+    "max_pages": 10
+  },
+  "notifications": {
+    "telegram_enabled": false,
+    "telegram_bot_token": "",
+    "telegram_chat_id": ""
+  },
+  "dashboard_port": 8081
+}

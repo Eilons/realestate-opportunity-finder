@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yad2 Sale — Opportunity Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08080c;--s1:#111116;--s2:#18181f;--s3:#1f1f28;
+  --bdr:#28283a;--txt:#e4e2de;--dim:#7c7c88;--dim2:#50505a;
+  --gold:#fbbf24;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;
+  --accent:#a78bfa;--hot:#ff6b35;--r:10px;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Heebo',sans-serif;min-height:100vh}
+.hdr{padding:1.6rem 2rem 1rem;border-bottom:1px solid var(--bdr);background:linear-gradient(180deg,#0e0e16 0%,var(--bg) 100%)}
+.hdr h1{font-family:'IBM Plex Mono',monospace;font-size:1.4rem;color:var(--gold);display:flex;align-items:center;gap:10px}
+.hdr .sub{color:var(--dim);font-size:.8rem;margin-top:3px}
+.stats{display:flex;gap:1.8rem;margin-top:.8rem;flex-wrap:wrap}
+.stat .v{font-family:'IBM Plex Mono',monospace;font-size:1.4rem;color:var(--accent)}
+.stat .l{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px}
+.toolbar{padding:.7rem 2rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--bdr);background:var(--s1)}
+.toolbar .sep{width:1px;height:22px;background:var(--bdr);margin:0 .3rem}
+.btn{background:var(--s2);border:1px solid var(--bdr);color:var(--txt);padding:5px 13px;border-radius:18px;cursor:pointer;font-family:'Heebo';font-size:.78rem;transition:all .15s;white-space:nowrap}
+.btn:hover,.btn.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn.hot.on{background:var(--hot);border-color:var(--hot)}
+.srch{background:var(--s2);border:1px solid var(--bdr);color:var(--txt);padding:5px 12px;border-radius:18px;font-family:'Heebo';font-size:.8rem;width:180px;outline:none}
+.srch:focus{border-color:var(--accent)}
+.srch::placeholder{color:var(--dim2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1.1rem;padding:1.2rem 2rem 3rem}
+
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;transition:transform .18s,border-color .18s;position:relative}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card.hot{border-color:var(--hot);box-shadow:0 0 20px rgba(255,107,53,.15)}
+.card.new::after{content:'חדש!';position:absolute;top:10px;left:10px;background:var(--hot);color:#fff;font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:12px;z-index:2}
+
+/* Score badge */
+.score-badge{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:700;font-size:1rem;color:#fff;border:2px solid rgba(255,255,255,.2)}
+.score-hot{background:linear-gradient(135deg,#ff6b35,#ff3d00)}
+.score-good{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.score-mid{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.score-low{background:linear-gradient(135deg,#6b7280,#4b5563)}
+
+.cimg{width:100%;height:200px;object-fit:cover;background:var(--s2);cursor:zoom-in;display:block}
+.cimg-ph{width:100%;height:200px;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:2.2rem}
+.img-count{position:absolute;top:10px;left:60px;background:rgba(0,0,0,.7);color:#fff;font-size:.6rem;padding:2px 8px;border-radius:10px;z-index:2}
+
+.cbody{padding:.9rem 1.1rem}
+.c-addr{font-weight:700;font-size:.92rem;line-height:1.3;margin-bottom:2px}
+.c-hood{color:var(--dim);font-size:.72rem;margin-bottom:.5rem}
+.c-area{display:inline-block;background:var(--s3);color:var(--accent);font-size:.58rem;padding:1px 7px;border-radius:8px;margin-bottom:.4rem}
+
+/* Price section */
+.c-price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:.3rem}
+.c-price{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;color:var(--gold);font-weight:600}
+.c-price-old{font-size:.75rem;color:var(--red);text-decoration:line-through}
+.c-ppsqm{font-size:.7rem;color:var(--dim);margin-bottom:.5rem}
+
+/* AI section */
+.c-ai{background:var(--s3);border-radius:8px;padding:.6rem .8rem;margin-bottom:.6rem;border:1px solid var(--bdr)}
+.c-ai-summary{font-size:.78rem;color:var(--txt);margin-bottom:.4rem;line-height:1.4}
+.c-ai-value{display:inline-block;font-size:.65rem;padding:2px 8px;border-radius:10px;font-weight:600;margin-bottom:.4rem}
+.val-מציאה{background:rgba(34,197,94,.2);color:var(--green);border:1px solid var(--green)}
+.val-מתחת-לשוק{background:rgba(34,197,94,.12);color:var(--green);border:1px solid var(--green)}
+.val-מחיר-הוגן{background:rgba(59,130,246,.15);color:var(--blue);border:1px solid var(--blue)}
+.val-מעט-יקר{background:rgba(251,191,36,.15);color:var(--gold);border:1px solid var(--gold)}
+.val-יקר{background:rgba(239,68,68,.15);color:var(--red);border:1px solid var(--red)}
+.val-יקר-מאוד{background:rgba(239,68,68,.25);color:var(--red);border:1px solid var(--red)}
+.c-ai-list{font-size:.7rem;color:var(--dim);line-height:1.5}
+.c-ai-list .pro{color:var(--green)}
+.c-ai-list .con{color:var(--red)}
+
+.c-details{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:.78rem;margin-bottom:.5rem}
+.c-details .d{display:flex;align-items:center;gap:4px}
+.c-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:.6rem}
+.tag{font-size:.6rem;padding:2px 6px;border-radius:8px;border:1px solid var(--bdr);color:var(--dim)}
+.tag.pk{color:var(--accent);border-color:var(--accent)}
+.tag.el{color:var(--blue);border-color:var(--blue)}
+.tag.rn{color:var(--green);border-color:var(--green)}
+.c-link{display:block;text-align:center;background:var(--gold);color:var(--bg);padding:7px;border-radius:7px;text-decoration:none;font-weight:700;font-size:.82rem}
+.c-link:hover{opacity:.85}
+.c-intel{margin-top:.5rem;background:var(--s3);border:1px solid var(--bdr);border-radius:6px;overflow:hidden}
+.c-intel-toggle{display:flex;align-items:center;gap:4px;padding:5px 8px;cursor:pointer;font-size:.65rem;color:var(--accent);font-weight:500;width:100%;border:none;background:none;text-align:right;direction:rtl}
+.c-intel-toggle:hover{background:var(--s2)}
+.c-intel-summary{padding:5px 8px;font-size:.68rem;color:var(--txt);line-height:1.5;border-bottom:1px solid var(--bdr);background:rgba(167,139,250,.05)}
+.c-intel-body{display:none;padding:6px 8px;font-size:.62rem;color:var(--dim);line-height:1.5;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.c-intel-body.open{display:block}
+.c-link:hover{opacity:.85}
+.c-date{font-size:.6rem;color:var(--dim2);margin-top:.3rem;text-align:left;direction:ltr}
+
+.empty{text-align:center;padding:4rem 2rem;color:var(--dim)}
+.empty .big{font-size:3rem;margin-bottom:.8rem}
+
+.gal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:100;align-items:center;justify-content:center}
+.gal.open{display:flex}
+.gal img{max-width:90vw;max-height:82vh;border-radius:8px;object-fit:contain}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);background:var(--gold);color:var(--bg);border:none;font-size:1.4rem;cursor:pointer;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.gal-nav.prev{right:1.5rem}.gal-nav.next{left:1.5rem}
+.gal-close{position:absolute;top:1rem;left:1rem;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer}
+.gal-counter{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);color:#fff;font-size:.85rem;background:rgba(0,0,0,.6);padding:4px 14px;border-radius:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr;padding:1rem}.hdr,.toolbar{padding-right:1rem;padding-left:1rem}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>🏆 YAD2 SALE — OPPORTUNITY FINDER</h1>
+  <div class="sub" id="configInfo">Loading...</div>
+  <div class="stats">
+    <div class="stat"><span class="v" id="sTotal">-</span><span class="l">דירות</span></div>
+    <div class="stat"><span class="v" id="sNew">-</span><span class="l">חדשות</span></div>
+    <div class="stat"><span class="v" id="sHot">-</span><span class="l">🔥 הזדמנויות</span></div>
+    <div class="stat"><span class="v" id="sAvgPrice">-</span><span class="l">מחיר ממוצע</span></div>
+    <div class="stat"><span class="v" id="sUpdate">-</span><span class="l">עדכון</span></div>
+  </div>
+</div>
+<div class="toolbar">
+  <button class="btn on" data-f="all">הכל</button>
+  <button class="btn hot" data-f="hot">🔥 הזדמנויות (8+)</button>
+  <button class="btn" data-f="new">🆕 חדשות</button>
+  <button class="btn" data-f="private">👤 פרטי</button>
+  <button class="btn" data-f="drop">📉 ירידת מחיר</button>
+  <div class="sep"></div>
+  <span id="cityFilters"></span>
+  <div class="sep"></div>
+  <button class="btn" data-f="score-desc">⭐ ציון ↓</button>
+  <button class="btn" data-f="price-asc">💰 מחיר ↑</button>
+  <button class="btn" data-f="ppsqm-asc">📐 מ"ר ↑</button>
+  <button class="btn" data-f="yield-desc">📈 תשואה ↓</button>
+  <div class="sep"></div>
+  <input class="srch" id="search" placeholder="חיפוש כתובת / שכונה..." type="text">
+</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none">
+  <div class="big">🏠</div>
+  <p>אין דירות עדיין. הפעל: <code style="color:var(--gold)">python run.py</code></p>
+</div>
+<div class="gal" id="gal">
+  <button class="gal-close" onclick="galClose()">✕</button>
+  <button class="gal-nav prev" onclick="galNav(-1)">‹</button>
+  <img id="galImg" src="">
+  <button class="gal-nav next" onclick="galNav(1)">›</button>
+  <div class="gal-counter" id="galCounter"></div>
+</div>
+<script>
+let DATA=[],galImgs=[],galIdx=0;
+async function load(){
+  try{
+    const r=await fetch('/api/apartments');const d=await r.json();
+    DATA=d.apartments||[];
+    document.getElementById('sTotal').textContent=DATA.length;
+    document.getElementById('sNew').textContent=DATA.filter(a=>a.is_new).length;
+    document.getElementById('sHot').textContent=DATA.filter(a=>(a.ai_score||0)>=8).length;
+    const prices=DATA.filter(a=>a.price).map(a=>a.price);
+    const avg=prices.length?Math.round(prices.reduce((s,p)=>s+p,0)/prices.length):0;
+    document.getElementById('sAvgPrice').textContent=avg?`₪${(avg/1000000).toFixed(1)}M`:'-';
+    document.getElementById('sUpdate').textContent=d.updated?new Date(d.updated).toLocaleString('he-IL'):'-';
+    if(d.config){
+      document.getElementById('configInfo').textContent=
+        `${d.config.rooms} חדרים | ${d.config.price} | ${(d.config.cities||[]).join(', ')}`;
+    }
+    render(DATA);
+    // Generate city filter buttons (only on first load or when cities change)
+    const cities=[...new Set(DATA.map(a=>a.city).filter(Boolean))];
+    const cf=document.getElementById('cityFilters');
+    const newCities=cities.map(c=>`<button class="btn" data-f="city:${c}">📍 ${c}</button>`).join('');
+    if(cf.innerHTML!==newCities) cf.innerHTML=newCities;
+    // Re-apply active filter so auto-refresh doesn't reset the view
+    if(activeFilter!=='all') applyFilters();
+  }catch(e){document.getElementById('empty').style.display='block'}
+}
+function scoreClass(s){return s>=8?'score-hot':s>=6?'score-good':s>=4?'score-mid':'score-low'}
+function valClass(v){return 'val-'+(v||'').replace(/ /g,'-')}
+function render(list){
+  const g=document.getElementById('grid'),em=document.getElementById('empty');
+  if(!list.length){g.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  g.innerHTML=list.map(a=>{
+    const sc=a.ai_score||0;
+    const imgHtml=a.images&&a.images.length
+      ?`<img class="cimg" src="${a.images[0]}" loading="lazy" onclick="galOpen(${DATA.indexOf(a)})" onerror="this.outerHTML='<div class=cimg-ph>🏠</div>'">`
+      :`<div class="cimg-ph">🏠</div>`;
+    const imgCount=a.images&&a.images.length>1?`<div class="img-count">📷 ${a.images.length}</div>`:'';
+    const tags=[];
+    if(a.parking)tags.push('<span class="tag pk">🅿️ חנייה</span>');
+    if(a.elevator)tags.push('<span class="tag el">מעלית</span>');
+    if(a.mamad)tags.push('<span class="tag">ממ״ד</span>');
+    if(a.balcony)tags.push('<span class="tag">מרפסת</span>');
+    if(a.renovated)tags.push('<span class="tag rn">משופצת</span>');
+    if(!a.is_agent)tags.push('<span class="tag" style="color:#4ade80;border-color:#4ade80">פרטי</span>');
+
+    const priceOld=a.price_before&&a.price_before>a.price?`<span class="c-price-old">₪${a.price_before.toLocaleString()}</span>`:'';
+    const ppsqm=a.price_per_sqm?`₪${a.price_per_sqm.toLocaleString()}/מ"ר`:'';
+    const floorTxt=a.floor!=null?a.floor:'?';
+    const areaTag=a.area_match?`<div class="c-area">📍 ${a.area_match}</div>`:'';
+
+    // AI section
+    let aiHtml='';
+    if(a.ai_summary||a.ai_pros&&a.ai_pros.length){
+      const valBadge=a.ai_value?`<span class="c-ai-value ${valClass(a.ai_value)}">${a.ai_value}</span>`:'';
+      const riskBadge=a.ai_risk?`<span class="c-ai-value" style="margin-right:4px;${a.ai_risk==='נמוך'?'color:var(--green);border-color:var(--green)':a.ai_risk==='גבוה'?'color:var(--red);border-color:var(--red)':'color:var(--blue);border-color:var(--blue)'}"">סיכון: ${a.ai_risk}</span>`:'';
+      const metrics=[];
+      if(a.ai_rent)metrics.push(`שכ״ד: ₪${a.ai_rent.toLocaleString()}`);
+      if(a.ai_yield)metrics.push(`תשואה: ${a.ai_yield}%`);
+      if(a.ai_negotiation)metrics.push(`מו״מ: ${a.ai_negotiation}%↓`);
+      if(a.ai_market_value)metrics.push(`שווי שוק: ₪${(a.ai_market_value/1000000).toFixed(1)}M`);
+      const metricsHtml=metrics.length?`<div style="font-size:.65rem;color:var(--dim);margin-bottom:.3rem">${metrics.join(' · ')}</div>`:'';
+      const pros=(a.ai_pros||[]).map(p=>`<span class="pro">✓ ${p}</span>`).join(' · ');
+      const cons=(a.ai_cons||[]).map(c=>`<span class="con">✗ ${c}</span>`).join(' · ');
+      aiHtml=`<div class="c-ai">
+        ${valBadge}${riskBadge}
+        ${metricsHtml}
+        ${a.ai_summary?`<div class="c-ai-summary">${a.ai_summary}</div>`:''}
+        <div class="c-ai-list">${pros}${pros&&cons?' · ':''}${cons}</div>
+      </div>`;
+    }
+
+    return`<div class="card ${sc>=8?'hot':''} ${a.is_new?'new':''}">
+      <div class="score-badge ${scoreClass(sc)}">${sc}</div>
+      ${imgCount}${imgHtml}
+      <div class="cbody">
+        <div class="c-addr">${a.address||a.title||'?'}</div>
+        <div class="c-hood">${a.neighborhood||''}</div>
+        ${areaTag}
+        <div class="c-price-row">
+          <span class="c-price">₪${(a.price||0).toLocaleString()}</span>
+          ${priceOld}
+        </div>
+        <div class="c-ppsqm">${ppsqm}</div>
+        ${aiHtml}
+        <div class="c-details">
+          <div class="d">🛏 ${a.rooms||'?'} חדרים</div>
+          <div class="d">🏢 קומה ${floorTxt}</div>
+          <div class="d">📐 ${a.size_sqm||'?'} מ״ר</div>
+          <div class="d">📷 ${(a.images||[]).length} תמונות</div>
+        </div>
+        <div class="c-tags">${tags.join('')}</div>
+        <a class="c-link" href="${a.link}" target="_blank">צפה ביד2 →</a>
+        ${a.location_intel?`<div class="c-intel">
+          <button class="c-intel-toggle" onclick="this.parentElement.querySelector('.c-intel-body').classList.toggle('open')">📡 מודיעין: ${(a.street||a.address||'').replace(/</g,'&lt;')} ▾</button>
+          ${(()=>{
+            const lines=(a.location_intel||'').split('\\n');
+            const sumStart=lines.findIndex(l=>l.includes('מודיעין עבור'));
+            let summaryHtml='';
+            if(sumStart>=0){
+              const sumLines=[];
+              for(let i=sumStart+1;i<lines.length;i++){
+                const l=lines[i].trim();
+                if(!l||l.startsWith('---'))break;
+                if(l.startsWith('('))continue;
+                sumLines.push(l.replace(/</g,'&lt;'));
+              }
+              if(sumLines.length) summaryHtml='<div class="c-intel-summary">'+sumLines.join('<br>')+'</div>';
+            }
+            return summaryHtml+'<div class="c-intel-body">'+a.location_intel.replace(/</g,'&lt;')+'</div>';
+          })()}
+        </div>`:''}
+        ${a.comparable_sales?`<div class="c-intel">
+          <button class="c-intel-toggle" onclick="this.parentElement.querySelector('.c-comps-body').classList.toggle('open')">📊 עסקאות שנסגרו באזור ▾</button>
+          <div class="c-intel-body c-comps-body">${a.comparable_sales.replace(/</g,'&lt;')}</div>
+        </div>`:''}
+        ${a.publish_date?`<div class="c-date">פורסם: ${a.publish_date}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+let activeFilter='all';
+document.querySelector('.toolbar').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  const f=e.target.dataset.f;if(!f)return;
+  document.querySelectorAll('.toolbar .btn[data-f]').forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on');activeFilter=f;applyFilters();
+});
+document.getElementById('search').addEventListener('input',()=>applyFilters());
+function applyFilters(){
+  let list=[...DATA];
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  if(q) list=list.filter(a=>`${a.address} ${a.neighborhood} ${a.street} ${a.title} ${a.area_match} ${a.ai_summary||''}`.toLowerCase().includes(q));
+  switch(activeFilter){
+    case'hot':list=list.filter(a=>(a.ai_score||0)>=8);break;
+    case'new':list=list.filter(a=>a.is_new);break;
+    case'private':list=list.filter(a=>!a.is_agent);break;
+    case'drop':list=list.filter(a=>a.price_before&&a.price_before>a.price);break;
+    case'score-desc':list.sort((a,b)=>(b.ai_score||0)-(a.ai_score||0));break;
+    case'price-asc':list.sort((a,b)=>(a.price||0)-(b.price||0));break;
+    case'ppsqm-asc':list.sort((a,b)=>(a.price_per_sqm||999999)-(b.price_per_sqm||999999));break;
+    case'yield-desc':list.sort((a,b)=>(b.ai_yield||0)-(a.ai_yield||0));break;
+    default:
+      if(activeFilter.startsWith('city:')){
+        const city=activeFilter.slice(5);
+        list=list.filter(a=>a.city===city);
+      }
+  }
+  render(list);
+}
+function galOpen(idx){galImgs=DATA[idx].images||[];galIdx=0;if(!galImgs.length)return;document.getElementById('galImg').src=galImgs[0];document.getElementById('galCounter').textContent=`1 / ${galImgs.length}`;document.getElementById('gal').classList.add('open')}
+function galClose(){document.getElementById('gal').classList.remove('open')}
+function galNav(d){galIdx=(galIdx+d+galImgs.length)%galImgs.length;document.getElementById('galImg').src=galImgs[galIdx];document.getElementById('galCounter').textContent=`${galIdx+1} / ${galImgs.length}`}
+document.getElementById('gal').addEventListener('click',e=>{if(e.target===e.currentTarget)galClose()});
+document.addEventListener('keydown',e=>{if(!document.getElementById('gal').classList.contains('open'))return;if(e.key==='Escape')galClose();if(e.key==='ArrowLeft')galNav(1);if(e.key==='ArrowRight')galNav(-1)});
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
